@@ -537,27 +537,32 @@ function previewInvoice(){
   const form=$("invoicePreviewForm");
   const output=$("invoicePreviewResult");
   if(!form||!output)return;
+  form.addEventListener("input",()=>{invoicePreviewPayload=null;renderInvoiceAuth();output.textContent="Ricalcola l’anteprima.";});
   form.addEventListener("submit",event=>{
     event.preventDefault();
+    invoicePreviewPayload=null;renderInvoiceAuth();
     const month=$("invoiceMonth").value;
     const withoutValue=$("invoiceWithoutPv").value;
     const withValue=$("invoiceWithPv").value;
     const without=Number(withoutValue);
     const withPv=Number(withValue);
-    if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||withoutValue.trim()===""||withValue.trim()===""||
+    const creditValue=$("invoiceCreditRv").value;
+    const credit=Number(creditValue);
+    if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||withoutValue.trim()===""||withValue.trim()===""||creditValue.trim()===""||!Number.isFinite(credit)||credit<0||credit>100000||Math.abs(Math.round(credit*100)-credit*100)>1e-7||
        !Number.isFinite(without)||!Number.isFinite(withPv)||without<0||withPv<0||without>100000||withPv>100000||
        Math.abs(Math.round(without*100)-without*100)>1e-7||Math.abs(Math.round(withPv*100)-withPv*100)>1e-7){
-      output.innerHTML='<div class="invoice-error">Controlla il mese e inserisci due importi non negativi, con massimo due decimali.</div>';
+      output.innerHTML='<div class="invoice-error">Controlla il mese e inserisci tre importi non negativi, con massimo due decimali.</div>';
       return;
     }
-    const savings=Math.round((without-withPv)*100)/100;
-    invoicePreviewPayload={month,costWithoutPv:Math.round(without*100)/100,costWithPv:Math.round(withPv*100)/100};
+    const savings=Math.round((without-withPv+credit)*100)/100;
+    invoicePreviewPayload={month,costWithoutPv:Math.round(without*100)/100,costWithPv:Math.round(withPv*100)/100,creditRv:Math.round(credit*100)/100};
     const monthDate=month+"-01";
     const displayMonth=new Date(monthDate+"T12:00:00").toLocaleDateString("it-IT",{month:"long",year:"numeric"});
     output.innerHTML='<div class="invoice-result-heading">Controlla i dati</div>'+
       '<div class="settings-row"><span>Mese</span><strong>'+displayMonth+'</strong></div>'+
       '<div class="settings-row"><span>Costo senza FV</span><strong>'+formatEuro(without)+'</strong></div>'+
       '<div class="settings-row"><span>Costo con FV</span><strong>'+formatEuro(withPv)+'</strong></div>'+
+      '<div class="settings-row"><span>Credito RV maturato</span><strong>'+formatEuro(credit)+'</strong></div>'+
       '<div class="invoice-savings-row"><span>Risparmio FV calcolato</span><strong>'+formatEuro(savings)+'</strong></div>'+
       '<div class="invoice-safety-note">Anteprima calcolata. Per registrarla e rendere definitivo il mese, usa Salva fattura.</div>';
     const saveButton=$("invoiceSaveButton"); if(saveButton)saveButton.disabled=!readInvoiceSession();
