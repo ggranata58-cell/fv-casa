@@ -58,11 +58,13 @@
 <input id="invoiceMonth" name="invoiceMonth" type="month" required>
 <label for="invoiceWithoutPv">Costo senza fotovoltaico (IVA inclusa, €)</label>
 <input id="invoiceWithoutPv" name="invoiceWithoutPv" type="number" min="0" max="100000" step="0.01" inputmode="decimal" placeholder="es. 63,27" required>
-<label for="invoiceWithPv">Costo con fotovoltaico (IVA inclusa, €)</label>
+<label for="invoiceWithPv">Totale fattura prima della Reserva Virtual (IVA inclusa, €)</label>
 <input id="invoiceWithPv" name="invoiceWithPv" type="number" min="0" max="100000" step="0.01" inputmode="decimal" placeholder="es. 19,52" required>
+<label for="invoiceCreditRv">Credito maturato nella Reserva Virtual (€)</label>
+<input id="invoiceCreditRv" name="invoiceCreditRv" type="number" min="0" max="100000" step="0.01" inputmode="decimal" placeholder="0,00 se nessun credito" required>
 <button class="settings-action" type="submit">Calcola anteprima</button>
 </form>
-<div id="invoicePreviewResult" class="invoice-preview" aria-live="polite"><div class="chart-empty">Inserisci il mese e i due importi per controllare il risparmio.</div></div>
+<div id="invoicePreviewResult" class="invoice-preview" aria-live="polite"><div class="chart-empty">Inserisci il mese e i tre importi per controllare il risparmio.</div></div>
 <button id="invoiceSaveButton" class="settings-action" type="button" disabled>Salva fattura e aggiorna il risparmio</button>
 <div id="invoiceSaveResult" class="settings-help" aria-live="polite"></div>
 <div class="invoice-safety-note">Il salvataggio è consentito solo dopo l’autenticazione e la verifica dell’utente sul server.</div>
@@ -83,6 +85,6 @@
 <button class="nav-item" type="button" data-page="Impostazioni" aria-label="Impostazioni" onclick="showPage('Impostazioni')"><span>⚙️</span><small>Impostazioni</small></button>
 </nav>
 </main>
-<script>function showPage(page){setPage(page);}</script><script src="app.js?v=31"></script>
+<script>function showPage(page){setPage(page);}</script><script src="app.js?v=32"></script>
 </body>
 </html>
