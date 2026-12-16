@@ -1,4 +1,4 @@
-const CACHE_NAME="fv-casa-v44";
+const CACHE_NAME="fv-casa-v45";
 const APP_SHELL=["./","./index.html","./style.css","./app.js","./manifest.json"];
 
 self.addEventListener("install",event=>{
