@@ -615,6 +615,31 @@ async function loadData(){
     $("immessoKwh").textContent=formatKwh(d.immesso_rete_kwh);
     $("prelevatoKwh").textContent=formatKwh(d.prelevato_rete_kwh);
 
+    // Bilancio energetico economico giornaliero (stima).
+    const balanceIds=["oggiAutoEuro","oggiExportEuro","oggiImportEuro","oggiSaldoEuro"];
+    const balanceNodes=balanceIds.map(id=>$(id));
+    if(balanceNodes.every(Boolean)){
+      const raw=[d.produzione_fv_kwh,d.immesso_rete_kwh,d.prelevato_rete_kwh];
+      const valid=raw.every(v=>v!==null&&v!==undefined&&String(v).trim()!==""&&Number.isFinite(Number(v))&&Number(v)>=0);
+      if(valid){
+        const [prod,exp,imp]=raw.map(Number);
+        const buy=Number(getParameterEntry("energia_acquistata")?.value??0.154852);
+        const sell=Number(getParameterEntry("energia_immessa")?.value??0.06);
+        const auto=Math.max(0,prod-exp)*buy;
+        const exported=exp*sell;
+        const imported=imp*buy;
+        const values=[auto,exported,-imported,auto+exported-imported];
+        balanceNodes.forEach((node,i)=>{
+          const v=Math.round(values[i]*100)/100;
+          node.textContent=(v>0?"+":v<0?"−":"")+formatEuro(Math.abs(v));
+          node.style.color=v>0?"#15803d":v<0?"#dc2626":"";
+        });
+      }else{
+        balanceNodes.forEach(node=>{node.textContent="—";node.style.color="";});
+      }
+    }
+
+
     andamentoOggi=Array.isArray(result.andamento_oggi)?result.andamento_oggi:[];
     renderTodayChart(andamentoOggi);
 
