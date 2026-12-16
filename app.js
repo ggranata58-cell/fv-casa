@@ -345,37 +345,48 @@ function renderSavingsPage(){
 
   $("pageRisparmioOggi").textContent=formatEuro(risparmioOggi);
 
-  const corrente=risparmioData.length?risparmioData[0]:null;
+  const currentYear=String(new Date().getFullYear());
+  const selector=$("savingsYear");
+  const years=[...new Set([currentYear,...risparmioData.map(r=>String(r.mese).slice(0,4)).filter(y=>/^\d{4}$/.test(y))])].sort().reverse();
+  const selected=selector.value||currentYear;
+  selector.innerHTML=years.map(y=>'<option value="'+y+'">'+y+'</option>').join("");
+  selector.value=years.includes(selected)?selected:currentYear;
+  const annual=risparmioData.filter(r=>String(r.mese).slice(0,4)===selector.value).sort((a,b)=>String(b.mese).localeCompare(String(a.mese)));
+  $("pageRisparmioOggi").textContent=selector.value===currentYear?formatEuro(risparmioOggi):"—";
+  $("pageRisparmioLifetime").textContent=formatEuro(risparmioData.reduce((sum,r)=>sum+(Number(r.risparmio_fv)||0),0));
+  const corrente=annual[0]||null;
+  ["pageRisparmioMese","pageRisparmioCumulato","pageRisparmioRate","pageRisparmioNetto"].forEach(id=>$(id).textContent="—");
+  $("pageRisparmioMese").previousElementSibling.textContent="Ultimo mese disponibile";
+  $("savingsTrend").innerHTML='<div class="chart-empty">Nessun dato disponibile</div>';
+  $("savingsBreakdown").innerHTML='<div class="chart-empty">Nessun dato disponibile</div>';
   if(corrente){
     const meseDisponibile=formatMonth(corrente.mese);
     $("pageRisparmioMese").previousElementSibling.textContent=isProvisionalMonth(corrente)?"Ultimo mese disponibile (provvisorio)":"Ultimo mese disponibile: "+meseDisponibile;
     $("pageRisparmioMese").textContent=formatEuro(corrente.risparmio_fv);
-    const risparmioFvCumulato=corrente.risparmio_fv_cumulato!==null && corrente.risparmio_fv_cumulato!==undefined ? Number(corrente.risparmio_fv_cumulato)||0 : risparmioData.reduce((totale,row)=>totale+(Number(row.risparmio_fv)||0),0);
-    const rateComplete=risparmioData.length>0 && risparmioData.every(row=>row.rata_finanziamento!==null && row.rata_finanziamento!==undefined && String(row.rata_finanziamento).trim()!=="" && Number.isFinite(Number(row.rata_finanziamento)));
-    const rateFinanziamento=rateComplete
-      ? risparmioData.reduce((totale,row)=>totale+Number(row.rata_finanziamento),0)
-      : risparmioFvCumulato-(Number(corrente.risparmio_netto_cumulato)||0);
+    const risparmioFvCumulato=annual.reduce((sum,r)=>sum+(Number(r.risparmio_fv)||0),0);
+    const rateFinanziamento=annual.reduce((sum,r)=>sum+(r.rata_finanziamento!=null?Number(r.rata_finanziamento)||0:(Number(r.risparmio_fv)||0)-(Number(r.risparmio_netto)||0)),0);
     const risultatoNetto=risparmioFvCumulato-rateFinanziamento;
     $("pageRisparmioCumulato").textContent=formatEuro(risparmioFvCumulato);
     $("pageRisparmioRate").textContent=formatEuro(rateFinanziamento);
     $("pageRisparmioNetto").textContent=formatEuro(risultatoNetto);
   }
 
-  const trend=[...risparmioData].sort((a,b)=>new Date(a.mese+"T00:00:00")-new Date(b.mese+"T00:00:00"));
+  const trend=[...annual].sort((a,b)=>new Date(a.mese+"T00:00:00")-new Date(b.mese+"T00:00:00"));
   const trendContainer=$("savingsTrend");
   if(trend.length){
     const max=Math.max(...trend.map(row=>Number(row.risparmio_fv)||0),0);
     const hasProvisional=trend.some(row=>isProvisionalMonth(row));
+    let annualCumulative=0;
     trendContainer.innerHTML=(hasProvisional?'<div class="provisional-note"><span></span> Valori provvisori in rosso, in attesa della fattura Nufri</div>':'')+trend.map(row=>{
       const value=Number(row.risparmio_fv)||0;
       const width=max>0?Math.max(3,(value/max)*100):3;
-      const provisional=isProvisionalMonth(row)?" provisional":""; const cumulato=row.risparmio_fv_cumulato!==null && row.risparmio_fv_cumulato!==undefined ? ' <small class="chart-cumulative">Cumulato: '+formatEuro(row.risparmio_fv_cumulato)+'</small>' : ''; return '<div class="chart-row"><span class="chart-label">'+formatMonth(row.mese)+'</span><div class="chart-track"><div class="chart-bar savings'+provisional+'" style="width:'+width+'%"></div></div><strong class="chart-value">'+formatEuro(value)+cumulato+'</strong></div>';
+      const provisional=isProvisionalMonth(row)?" provisional":""; annualCumulative+=value; const cumulato=' <small class="chart-cumulative">Cumulato: '+formatEuro(annualCumulative)+'</small>'; return '<div class="chart-row"><span class="chart-label">'+formatMonth(row.mese)+'</span><div class="chart-track"><div class="chart-bar savings'+provisional+'" style="width:'+width+'%"></div></div><strong class="chart-value">'+formatEuro(value)+cumulato+'</strong></div>';
     }).join("");
   }
 
   const breakdown=$("savingsBreakdown");
   if(corrente){
-    const ordinati=[...risparmioData].sort((a,b)=>String(b.mese).localeCompare(String(a.mese)));
+    const ordinati=[...annual].sort((a,b)=>String(b.mese).localeCompare(String(a.mese)));
     const ultimoDefinitivo=ordinati.find(row=>!isProvisionalMonth(row));
     const ultimoProvvisorio=ordinati.find(row=>isProvisionalMonth(row));
     let html="";
