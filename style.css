@@ -615,3 +615,38 @@ footer strong{
 
 /* Nasconde i controlli di autenticazione quando lo stato li disattiva. */
 .invoice-form[hidden], #invoiceLogout[hidden] { display: none !important; }
+
+/* Meteo: scheda compatta, tabella giornaliera mobile. */
+.meteo-today{background:#fff;padding:14px 18px 12px}
+.meteo-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.meteo-badge{font-size:11px;background:#edf3f7;color:#49667b;border-radius:20px;padding:4px 8px;white-space:nowrap}
+.meteo-today-row{display:flex;gap:12px;align-items:center;margin-top:8px}
+.meteo-today-detail{min-width:0}
+.meteo-today-detail strong{font-size:15px;line-height:1.2}
+.meteo-today-temps{font-size:13px;font-variant-numeric:tabular-nums;color:#4b5563;margin-top:4px}
+.meteo-icon{display:inline-block;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji","Segoe UI Symbol",sans-serif;font-size:19px;line-height:1.15;text-align:center;min-width:20px}
+.meteo-icon-large{font-size:34px;min-width:43px;line-height:1.1}
+.meteo-source{display:flex;flex-wrap:wrap;gap:4px;font-size:10px;color:#6b7280;margin-top:9px}
+.meteo-source a{color:inherit;text-decoration:underline}
+.meteo-history{padding:14px 10px 12px}
+.meteo-history .history-title{margin:0 6px 12px}
+.meteo-history-controls{display:flex;align-items:center;gap:7px;margin:0 6px 8px}
+.meteo-history-controls label{font-size:12px;font-weight:650}
+.meteo-history-controls select{flex:1;min-width:0;font:inherit;font-size:13px;color:#1f2937;background:#f8fafc;border:1px solid #d1d5db;border-radius:8px;padding:8px 7px}
+.meteo-refresh{border:1px solid #d1d5db;border-radius:8px;background:#fff;color:#374151;width:34px;height:34px;font-size:19px;line-height:1;cursor:pointer}
+.meteo-status{font-size:12px;color:#4b5563;min-height:16px;margin:4px 6px 8px}
+.meteo-table-wrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+.meteo-table-wrap[hidden]{display:none}
+.meteo-table{border-collapse:collapse;table-layout:auto;width:100%;min-width:310px;font-variant-numeric:tabular-nums}
+.meteo-table th{color:#4b5563;font-size:10px;font-weight:700;background:#f1f4f6;padding:7px 2px;text-align:right;white-space:nowrap}
+.meteo-table th small{display:block;font-size:9px;font-weight:450}
+.meteo-table td{font-size:11px;color:#1f2937;padding:8px 2px;text-align:right;border-bottom:1px solid #edf0f3;white-space:nowrap}
+.meteo-table th:first-child,.meteo-table td:first-child{text-align:left;padding-left:4px}
+.meteo-table th:nth-child(2),.meteo-table td:nth-child(2){text-align:center}
+.meteo-table th:nth-child(3),.meteo-table td:nth-child(3){text-align:center}
+.meteo-table th:last-child,.meteo-table td:last-child{padding-right:4px}
+.meteo-table tr:last-child td{border-bottom:0}
+.meteo-table .meteo-icon{font-size:15px}
+.meteo-note{font-size:11px;color:#6b7280;margin:9px 6px 0;line-height:1.3}
+.meteo-history .meteo-source{margin-left:6px}
+@media(min-width:370px){.meteo-table td{font-size:12px}.meteo-table th{font-size:11px}.meteo-table th small{font-size:10px}.meteo-table .meteo-icon{font-size:17px}}
