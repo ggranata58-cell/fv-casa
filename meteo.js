@@ -131,10 +131,14 @@
     if(!Array.isArray(items)||!items.length){
       body.replaceChildren();scroll.hidden=true;status.textContent="Nessuna giornata conclusa disponibile.";return;
     }
-    let missingWeather=0, missingProduction=0;
+    let missingWeather=0, missingProduction=0, estimated=0;
     for(const item of items){
       const row=document.createElement("tr"),date=String(item.data||"");
-      makeCell(row,/^\d{4}-\d{2}-\d{2}$/.test(date)?date.slice(8,10)+"/"+date.slice(5,7):"—",{header:true});
+      const measured=item.fonte_misure==="SiAR CS05";
+      const fallback=item.fonte_misure==="Open-Meteo";
+      const dateCell=makeCell(row,/^\d{4}-\d{2}-\d{2}$/.test(date)?date.slice(8,10)+"/"+date.slice(5,7)+(fallback?"*":""):"—",{header:true});
+      dateCell.title=measured?"Temperature e irradiazione misurate: SiAR CS05":fallback?"Temperature e irradiazione stimate: Open-Meteo":"Fonte non disponibile";
+      if(fallback)estimated++;
       const c=typeof item.condizioni==="string"&&own(icons,item.condizioni)?item.condizioni:null;
       const iconCell=makeCell(row,"");
       const icon=document.createElement("span");icon.className="meteo-icon";icon.textContent=c?icons[c]:"—";icon.setAttribute("role","img");icon.setAttribute("aria-label",c||"Meteo non disponibile");icon.title=c||"Meteo non disponibile";iconCell.append(icon);
@@ -150,6 +154,7 @@
     body.replaceChildren(fragment);scroll.hidden=false;
     const count=items.length;
     const messages=[count===1?"1 giorno":count+" giorni"];
+    if(estimated)messages.push("Misure stimate: "+estimated);
     if(missingWeather)messages.push("Meteo mancante: "+missingWeather);
     if(data.produzione_disponibile===false)messages.push("Prod. FV non aggiornabile");
     else if(missingProduction)messages.push("Prod. FV non disponibile: "+missingProduction);
