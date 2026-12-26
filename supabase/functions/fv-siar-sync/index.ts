@@ -31,7 +31,12 @@ Deno.serve(async req=>{
    const min=numeric(r?.TempMin),max=numeric(r?.TempMax),rad=numeric(r?.Radiacion);
    if(r?.Estacion!=="CS05"||!isDate(date)||date<from||date>to||min===null||max===null||rad===null||min< -40||max>60||min>max||rad<0||rad>54){ignored++;continue;}
    if(accepted.has(date))return response({error:"duplicate station date"},502);
-   accepted.set(date,{data:date,stazione:"CS05",temp_min_c:min,temp_max_c:max,irradiazione_kwh_m2:rad/3.6,aggiornato_il:new Date().toISOString()});
+   // SiAR CS05: velocita in m/s (portale SiAR), conversione in km/h.
+   const avg=numeric(r?.VelViento),peak=numeric(r?.VelVientoMax),dir=numeric(r?.DirViento);
+   const mean=avg!==null&&avg>=0&&avg<=250/3.6?avg*3.6:null;
+   const maxWind=peak!==null&&peak>=0&&peak<=100&&(mean===null||peak*3.6>=mean)?peak*3.6:null;
+   const angle=dir!==null&&dir>=0&&dir<=360&&mean!==0?dir%360:null;
+   accepted.set(date,{data:date,stazione:"CS05",temp_min_c:min,temp_max_c:max,irradiazione_kwh_m2:rad/3.6,vento_medio_kmh:mean,vento_max_kmh:maxWind,vento_direzione_gradi:angle,aggiornato_il:new Date().toISOString()});
   }
   if(accepted.size){
    const save=await fetch(base+"/rest/v1/fv_meteo_siar?on_conflict=data",{method:"POST",headers:{...headers,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([...accepted.values()]),signal:AbortSignal.timeout(15000)});
