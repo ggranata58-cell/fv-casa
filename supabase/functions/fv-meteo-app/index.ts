@@ -47,7 +47,7 @@ Deno.serve(async (req: Request) => {
   const now = dayMadrid();
   const raw = new URL(req.url).searchParams.get("mese");
   const month = raw || now.slice(0, 7);
-  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || month < "2026-02" || month > now.slice(0, 7)) {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || month < "2026-01" || month > now.slice(0, 7)) {
     return json({ ok: false, error: "Mese non valido" }, 400);
   }
   const first = month + "-01";
@@ -59,7 +59,7 @@ Deno.serve(async (req: Request) => {
   try {
     const [weatherResult, productionResult] = await Promise.allSettled([
       queryRows("fv_meteo_integrato", "data,condizioni,temp_min_c,temp_max_c,ore_sole,irradiazione_kwh_m2,fonte_misure,vento_medio_kmh,vento_max_kmh", first, last),
-      queryRows("sungrow_giornaliero", "data,produzione_fv_kwh", first, last)
+      queryRows("fv_produzione_storica_app", "data,produzione_fv_kwh", first, last)
     ]);
     if (weatherResult.status !== "fulfilled") return json({ ok: false, error: "Archivio meteo non disponibile" }, 503);
     const weather = new Map(weatherResult.value.map(r => [String(r.data), r]));
