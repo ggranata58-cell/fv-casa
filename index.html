@@ -48,7 +48,7 @@
   <div id="meteoHistoryStatus" class="meteo-status" role="status">Seleziona un mese.</div>
   <div id="meteoHistoryScroll" class="meteo-table-wrap" hidden>
     <table class="meteo-table" aria-label="Meteo e produzione fotovoltaica giornaliera">
-      <thead><tr><th scope="col">Giorno</th><th scope="col">Meteo<small>stima</small></th><th scope="col">Min / max<small>°C</small></th><th scope="col">Sole<small>h · stima</small></th><th scope="col">Irrad.<small>kWh/m²</small></th><th scope="col">Vento<small>med / max · km/h</small></th><th scope="col">Prod. FV<small>kWh</small></th></tr></thead>
+      <thead><tr><th scope="col">Giorno</th><th scope="col">Meteo<small>stima</small></th><th scope="col">Min / max<small>°C</small></th><th scope="col">Sole<small>h · stima</small></th><th scope="col">Irrad.<small>kWh/m²</small></th><th scope="col">Vento<small>med / max · km/h · dir.</small></th><th scope="col">Prod. FV<small>kWh</small></th></tr></thead>
       <tbody id="meteoHistoryRows"></tbody>
     </table>
   </div>
@@ -100,7 +100,7 @@
 <header class="page-header"><h1>⚙️ Impostazioni</h1><div class="page-subtitle">Parametri e collegamenti dell'app</div></header>
 <section class="settings-card"><div class="settings-title">💶 Parametri economici</div><div class="settings-help">I valori hanno una data di decorrenza. Le variazioni precedenti vengono conservate per mantenere corretti i dati storici.</div><div id="economicSettings" class="settings-list"></div><button id="settingsReset" class="settings-secondary" type="button">Ripristina valori iniziali</button></section>
 <section class="settings-card"><div class="settings-title">🔄 Dati e sincronizzazione</div><div class="settings-list"><div class="settings-row"><span>Ultimo aggiornamento dati</span><strong id="settingsLastUpdate">—</strong></div><div class="settings-row"><span>Stato sincronizzazione</span><strong id="settingsSyncStatus" class="sync-state">In attesa del primo aggiornamento</strong></div><button id="settingsSync" class="settings-action" type="button">Sincronizza dati</button></div></section>
-<section class="settings-card"><div class="settings-title">ℹ️ Informazioni app</div><div class="settings-list"><div class="settings-row"><span>Nome</span><strong>FV Casa</strong></div><div class="settings-row"><span>Versione</span><strong>1.5</strong></div><div class="settings-row"><span>Ultimo aggiornamento</span><strong>26/12/2026</strong></div></div></section>
+<section class="settings-card"><div class="settings-title">ℹ️ Informazioni app</div><div class="settings-list"><div class="settings-row"><span>Nome</span><strong>FV Casa</strong></div><div class="settings-row"><span>Versione</span><strong>1.6</strong></div><div class="settings-row"><span>Ultimo aggiornamento</span><strong>26/12/2026</strong></div></div></section>
 </section>
 <div id="status" class="status">Connessione in corso…</div>
 <nav class="bottom-nav" aria-label="Navigazione principale">
@@ -112,6 +112,6 @@
 </nav>
 </main>
 <script>function showPage(page){setPage(page);}</script><script src="app.js?v=35"></script>
-<script src="meteo.js?v=4"></script>
+<script src="meteo.js?v=5"></script>
 </body>
 </html>
