@@ -5,7 +5,7 @@
   const zone="Europe/Madrid";
   const forecastUrl="https://api.open-meteo.com/v1/forecast?latitude=40.00&longitude=0.02&cell_selection=land&timezone=Europe%2FMadrid&forecast_days=1&daily=temperature_2m_min,temperature_2m_max,sunrise,sunset&hourly=weather_code";
   const historyUrl="https://bstcydrgyspgofckzybl.supabase.co/functions/v1/fv-meteo-app";
-  const icons={"Sereno":"☀️","Parzialmente nuvoloso":"🌤️","Coperto":"☁️","Nebbia":"🌫️","Pioggia":"🌧️","Neve":"❄️","Temporale":"⛈️","Variabile":"🔄"};
+  const icons={"Sereno":"☀️","Parzialmente nuvoloso":"🌤️","Coperto":"☁️","Nebbia":"🌫️","Pioggia":"🌧️","Neve":"❄️","Temporale":"⛈️","Variabile":"⇄"};
   const byId=id=>document.getElementById(id);
   const own=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
   const forecastTTL=60*60*1000;
