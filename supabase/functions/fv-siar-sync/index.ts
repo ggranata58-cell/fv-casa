@@ -18,7 +18,7 @@ Deno.serve(async req=>{
   const conf=await c.json();if(!Array.isArray(conf)||typeof conf[0]?.secret!=="string"||!constantEqual(provided,conf[0].secret))return response({error:"unauthorized"},401);
   const today=day(new Date()),last=shift(today,-1),query=new URL(req.url).searchParams;
   const from=query.get("da")||shift(today,-14),to=query.get("a")||last;
-  if(!isDate(from)||!isDate(to)||from<"2026-02-01"||to>last||from>to||shift(from,30)<to)return response({error:"invalid range"},400);
+  if(!isDate(from)||!isDate(to)||from<"2026-01-01"||to>last||from>to||shift(from,30)<to)return response({error:"invalid range"},400);
   const url=new URL("https://servicio.mapa.gob.es/siarapi/API/V1/Datos/Diarios/ESTACION");
   url.search=new URLSearchParams({token,Id:"CS05",Fechainicial:from,FechaFinal:to,DatosCalculados:"true"}).toString();
   const res=await fetch(url,{signal:AbortSignal.timeout(25000),redirect:"error"});
