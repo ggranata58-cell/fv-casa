@@ -58,7 +58,7 @@ Deno.serve(async (req: Request) => {
   if (first > last) return json({ ok: true, mese: month, dati: [], produzione_disponibile: true });
   try {
     const [weatherResult, productionResult] = await Promise.allSettled([
-      queryRows("fv_meteo_integrato", "data,condizioni,temp_min_c,temp_max_c,ore_sole,irradiazione_kwh_m2,fonte_misure,vento_medio_kmh,vento_max_kmh", first, last),
+      queryRows("fv_meteo_integrato", "data,condizioni,temp_min_c,temp_max_c,ore_sole,irradiazione_kwh_m2,fonte_misure,vento_medio_kmh,vento_max_kmh,vento_direzione_gradi", first, last),
       queryRows("fv_produzione_storica_app", "data,produzione_fv_kwh", first, last)
     ]);
     if (weatherResult.status !== "fulfilled") return json({ ok: false, error: "Archivio meteo non disponibile" }, 503);
@@ -76,6 +76,7 @@ Deno.serve(async (req: Request) => {
         irradiazione_kwh_m2: numberOrNull(w?.irradiazione_kwh_m2),
         vento_medio_kmh: numberOrNull(w?.vento_medio_kmh),
         vento_max_kmh: numberOrNull(w?.vento_max_kmh),
+        vento_direzione_gradi: numberOrNull(w?.vento_direzione_gradi),
         produzione_fv_kwh: numberOrNull(production.get(date)),
         fonte_misure: typeof w?.fonte_misure === "string" ? w.fonte_misure : null,
       });
