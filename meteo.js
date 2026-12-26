@@ -146,6 +146,7 @@
       makeCell(row,fmt(low,1)+" / "+fmt(high,1));
       makeCell(row,fmt(item.ore_sole,1));
       makeCell(row,fmt(item.irradiazione_kwh_m2,2));
+      makeCell(row,fmt(item.vento_medio_kmh,1)+" / "+fmt(item.vento_max_kmh,1));
       makeCell(row,fmt(item.produzione_fv_kwh,1));
       if(!c||low===null||high===null||validNumber(item.ore_sole)===null||validNumber(item.irradiazione_kwh_m2)===null)missingWeather++;
       if(validNumber(item.produzione_fv_kwh)===null)missingProduction++;
