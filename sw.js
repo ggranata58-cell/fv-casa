@@ -1,5 +1,5 @@
-const CACHE_NAME="fv-casa-v52";
-const APP_SHELL=["./","./index.html","./style.css?v=52","./app.js?v=36","./meteo.js?v=7","./manifest.json"];
+const CACHE_NAME="fv-casa-v53";
+const APP_SHELL=["./","./index.html","./style.css?v=53","./app.js?v=36","./meteo.js?v=8","./manifest.json"];
 
 self.addEventListener("install",event=>{
   event.waitUntil(
