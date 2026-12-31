@@ -123,6 +123,15 @@
     row.append(cell);
     return cell;
   }
+  function makePairCell(row,first,second,title){
+    const cell=makeCell(row,"",{title});
+    cell.className="meteo-pair";
+    const top=document.createElement("span"), bottom=document.createElement("span");
+    top.textContent=first+"/";
+    bottom.textContent=second;
+    cell.append(top,bottom);
+    return cell;
+  }
   function renderHistory(data,stale=false){
     const body=byId("meteoHistoryRows"), scroll=byId("meteoHistoryScroll"), status=byId("meteoHistoryStatus");
     if(!body||!scroll||!status)return;
@@ -143,12 +152,10 @@
       const iconCell=makeCell(row,"");
       const icon=document.createElement("span");icon.className="meteo-icon";icon.textContent=c?icons[c]:"—";icon.setAttribute("role","img");icon.setAttribute("aria-label",c||"Meteo non disponibile");icon.title=c||"Meteo non disponibile";iconCell.append(icon);
       const low=validNumber(item.temp_min_c),high=validNumber(item.temp_max_c);
-      makeCell(row,fmt(low,1)+" / "+fmt(high,1));
+      makePairCell(row,fmt(low,1),fmt(high,1),"Temperatura minima / massima (°C)");
       makeCell(row,fmt(item.ore_sole,1));
       makeCell(row,fmt(item.irradiazione_kwh_m2,2));
-      const angle=item.vento_direzione_gradi;
-      const direction=typeof angle==="number"&&Number.isFinite(angle)&&angle>=0&&angle<360?["N","NE","E","SE","S","SO","O","NO"][Math.floor((angle+22.5)/45)%8]:"—";
-      makeCell(row,fmt(item.vento_medio_kmh,1)+" / "+fmt(item.vento_max_kmh,1)+" · "+direction);
+      makePairCell(row,fmt(item.vento_medio_kmh,1),fmt(item.vento_max_kmh,1),"Vento medio / massimo (km/h)");
       makeCell(row,fmt(item.produzione_fv_kwh,1));
       const balance=typeof getDailyBalanceCents==="function"?getDailyBalanceCents(item,date):null;
       const saldo=balance?.[5];
