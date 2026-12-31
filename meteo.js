@@ -131,7 +131,7 @@
     if(!Array.isArray(items)||!items.length){
       body.replaceChildren();scroll.hidden=true;status.textContent="Nessuna giornata conclusa disponibile.";return;
     }
-    let missingWeather=0, missingProduction=0, estimated=0;
+    let missingWeather=0, missingProduction=0, missingBalance=0, estimated=0;
     for(const item of items){
       const row=document.createElement("tr"),date=String(item.data||"");
       const measured=item.fonte_misure==="SiAR CS05";
@@ -150,6 +150,11 @@
       const direction=typeof angle==="number"&&Number.isFinite(angle)&&angle>=0&&angle<360?["N","NE","E","SE","S","SO","O","NO"][Math.floor((angle+22.5)/45)%8]:"—";
       makeCell(row,fmt(item.vento_medio_kmh,1)+" / "+fmt(item.vento_max_kmh,1)+" · "+direction);
       makeCell(row,fmt(item.produzione_fv_kwh,1));
+      const balance=typeof getDailyBalanceCents==="function"?getDailyBalanceCents(item,date):null;
+      const saldo=balance?.[5];
+      const saldoCell=makeCell(row,saldo==null?"—":(saldo>0?"+":saldo<0?"−":"")+fmt(Math.abs(saldo)/100,2),{title:saldo==null?"Dati energetici o parametri economici non disponibili":"Saldo giornaliero stimato, escluso finanziamento"});
+      saldoCell.className="meteo-saldo "+(saldo>0?"saldo-positive":saldo<0?"saldo-negative":"saldo-neutral");
+      if(saldo==null)missingBalance++;
       if(!c||low===null||high===null||validNumber(item.ore_sole)===null||validNumber(item.irradiazione_kwh_m2)===null)missingWeather++;
       if(validNumber(item.produzione_fv_kwh)===null)missingProduction++;
       fragment.append(row);
@@ -161,6 +166,7 @@
     if(missingWeather)messages.push("Meteo mancante: "+missingWeather);
     if(data.produzione_disponibile===false)messages.push("Prod. FV non aggiornabile");
     else if(missingProduction)messages.push("Prod. FV non disponibile: "+missingProduction);
+    if(missingBalance)messages.push("Saldo non disponibile: "+missingBalance);
     if(stale)messages.push("Ultimi dati disponibili");
     status.textContent=messages.join(" · ");
   }
@@ -204,6 +210,10 @@
   function historyVisible(){
     const page=byId("pageStorico");return !!page&&!page.hidden;
   }
+  document.addEventListener("fv-economic-parameters-changed",()=>{
+    const month=byId("meteoMonth")?.value,cached=historyCache.get(month);
+    if(cached&&shownMonth===month)renderHistory(cached.data,Date.now()-cached.at>=historyTTL);
+  });
   byId("meteoMonth")?.addEventListener("change",()=>loadHistory());
   byId("meteoHistoryRefresh")?.addEventListener("click",()=>loadHistory(true));
   document.querySelectorAll('.nav-item[data-page="Storico"]').forEach(button=>button.addEventListener("click",()=>loadHistory()));
