@@ -657,3 +657,14 @@ footer strong{
 .meteo-table .saldo-positive{color:#15803d}
 .meteo-table .saldo-negative{color:#dc2626}
 .meteo-table .saldo-neutral{color:#6b7280}
+
+/* Tabella mensile compatta: senza direzione del vento, con tutti i dati e il saldo affiancati. */
+.meteo-history{margin-left:-4px;margin-right:-4px;padding-left:4px;padding-right:4px}
+.meteo-table th,.meteo-table td{padding-left:1px;padding-right:1px}
+.meteo-table th:first-child,.meteo-table td:first-child{padding-left:2px}
+.meteo-table th:last-child,.meteo-table td:last-child{padding-right:2px}
+.meteo-table th small{line-height:1.15}
+.meteo-table .meteo-saldo{min-width:40px}
+@media(min-width:370px){.meteo-table th{font-size:10px}.meteo-table th small{font-size:9px}}
+.meteo-table .meteo-pair{white-space:normal;line-height:1.2}
+.meteo-table .meteo-pair span{display:inline-block;white-space:nowrap}
