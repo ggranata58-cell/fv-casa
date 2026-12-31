@@ -23,7 +23,7 @@ const DEFAULT_ECONOMIC_PARAMETERS=[
 let economicParameters=loadEconomicParameters();
 function cloneEconomicParameters(){return JSON.parse(JSON.stringify(DEFAULT_ECONOMIC_PARAMETERS));}
 function loadEconomicParameters(){try{const saved=localStorage.getItem(SETTINGS_STORAGE_KEY);if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed)&&parsed.length)return parsed;}}catch(error){console.error("Parametri economici:",error);}return cloneEconomicParameters();}
-function saveEconomicParameters(){localStorage.setItem(SETTINGS_STORAGE_KEY,JSON.stringify(economicParameters));}
+function saveEconomicParameters(){localStorage.setItem(SETTINGS_STORAGE_KEY,JSON.stringify(economicParameters));document.dispatchEvent(new Event("fv-economic-parameters-changed"));}
 function formatParameterValue(parameter,entry){const unit=entry.unit!==undefined?entry.unit:parameter.unit;const decimals=entry.decimals!==undefined?entry.decimals:parameter.decimals;const value=Number(entry.value);if(!Number.isFinite(value))return "—";return value.toLocaleString("it-IT",{minimumFractionDigits:decimals,maximumFractionDigits:decimals})+(unit?" "+unit:"");}
 function formatParameterDate(date){if(!date)return "—";const parts=String(date).split("-");return parts.length===3?parts[2]+"/"+parts[1]+"/"+parts[0]:date;}
 function sortParameterValues(parameter){parameter.values.sort((a,b)=>String(a.date).localeCompare(String(b.date)));}
@@ -601,6 +601,29 @@ setupInvoiceAuth();
 $("settingsSync")?.addEventListener("click",()=>loadData());
 $("settingsReset")?.addEventListener("click",()=>{if(confirm("Ripristinare i parametri iniziali dello storico?")){economicParameters=cloneEconomicParameters();saveEconomicParameters();renderSettings();renderSavingsPage();}});
 
+// Calcolo condiviso tra la pagina Oggi e lo storico delle giornate concluse.
+// Restituisce gli importi in centesimi, con la stessa regola di arrotondamento.
+function getDailyBalanceCents(d,day){
+  const raw=[d.produzione_fv_kwh,d.immesso_rete_kwh,d.prelevato_rete_kwh];
+  const valid=raw.every(v=>v!=null&&String(v).trim()!==""&&Number.isFinite(Number(v))&&Number(v)>=0);
+  const ids=["energia_acquistata","energia_immessa","potenza_p1","potenza_p3","bono_social","alquiler_contador","imposta_elettrica","iva"];
+  const params=ids.map(id=>getParameterEntry(id,day));
+  if(!valid||!params.every(p=>p&&p.value!=null&&Number.isFinite(Number(p.value))&&Number(p.value)>=0))return null;
+  const [prod,exp,imp]=raw.map(Number);
+  const [buy,sell,p1,p3,bono,rent,tax,vat]=params.map(p=>Number(p.value));
+  const auto=Math.max(0,prod-exp)*buy;
+  const exported=exp*sell, imported=imp*buy;
+  const power=5.75*(p1+p3);
+  const fixed=power+bono+rent;
+  const energyNet=Math.max(0,imported-exported);
+  const electricityTax=params[6].unit==="€/kWh"?imp*tax:Math.max(0,power+bono+energyNet)*tax/100;
+  const taxes=electricityTax+(power+bono+energyNet+rent+electricityTax)*vat/100;
+  const cents=v=>Math.round(v*100);
+  const values=[cents(auto),cents(exported),-cents(imported),-cents(fixed),-cents(taxes)];
+  values.push(values.reduce((sum,v)=>sum+v,0));
+  return values;
+}
+
 async function loadData(){
   const status=$("status");
   status.textContent="Aggiornamento…";
@@ -630,33 +653,13 @@ async function loadData(){
     const balanceIds=["oggiAutoEuro","oggiExportEuro","oggiImportEuro","oggiFixedEuro","oggiTaxEuro","oggiSaldoEuro"];
     const balanceNodes=balanceIds.map(id=>$(id));
     if(balanceNodes.every(Boolean)){
-      const raw=[d.produzione_fv_kwh,d.immesso_rete_kwh,d.prelevato_rete_kwh];
       const day=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Madrid"});
-      const valid=raw.every(v=>v!=null&&String(v).trim()!==""&&Number.isFinite(Number(v))&&Number(v)>=0);
-      const entry=id=>getParameterEntry(id,day);
-      const ids=["energia_acquistata","energia_immessa","potenza_p1","potenza_p3","bono_social","alquiler_contador","imposta_elettrica","iva"];
-      const params=ids.map(entry);
-      if(valid&&params.every(p=>p&&p.value!=null&&Number.isFinite(Number(p.value))&&Number(p.value)>=0)){
-        const [prod,exp,imp]=raw.map(Number);
-        const [buy,sell,p1,p3,bono,rent,tax,vat]=params.map(p=>Number(p.value));
-        const auto=Math.max(0,prod-exp)*buy;
-        const exported=exp*sell, imported=imp*buy;
-        const power=5.75*(p1+p3);
-        const fixed=power+bono+rent;
-        const energyNet=Math.max(0,imported-exported);
-        const electricityTax=params[6].unit==="€/kWh"?imp*tax:Math.max(0,power+bono+energyNet)*tax/100;
-        const taxes=electricityTax+(power+bono+energyNet+rent+electricityTax)*vat/100;
-        const cents=v=>Math.round(v*100);
-        const values=[cents(auto),cents(exported),-cents(imported),-cents(fixed),-cents(taxes)];
-        values.push(values.reduce((sum,v)=>sum+v,0));
-        balanceNodes.forEach((node,i)=>{
-          const v=values[i];
-          node.textContent=(v>0?"+":v<0?"−":"")+formatEuro(Math.abs(v)/100);
-          node.style.color=v>0?"#15803d":v<0?"#dc2626":"";
-        });
-      }else{
-        balanceNodes.forEach(node=>{node.textContent="—";node.style.color="";});
-      }
+      const values=getDailyBalanceCents(d,day);
+      balanceNodes.forEach((node,i)=>{
+        const v=values?.[i];
+        node.textContent=v==null?"—":(v>0?"+":v<0?"−":"")+formatEuro(Math.abs(v)/100);
+        node.style.color=v>0?"#15803d":v<0?"#dc2626":"";
+      });
     }
 
     andamentoOggi=Array.isArray(result.andamento_oggi)?result.andamento_oggi:[];
