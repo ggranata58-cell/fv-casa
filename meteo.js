@@ -141,6 +141,7 @@
       body.replaceChildren();scroll.hidden=true;status.textContent="Nessuna giornata conclusa disponibile.";return;
     }
     let missingWeather=0, missingProduction=0, missingBalance=0, estimated=0;
+    let totalProduction=0,totalBalanceCents=0;
     for(const item of items){
       const row=document.createElement("tr"),date=String(item.data||"");
       const measured=item.fonte_misure==="SiAR CS05";
@@ -156,18 +157,31 @@
       makeCell(row,fmt(item.ore_sole,1));
       makeCell(row,fmt(item.irradiazione_kwh_m2,2));
       makePairCell(row,fmt(item.vento_medio_kmh,1),fmt(item.vento_max_kmh,1),"Vento medio / massimo (km/h)");
-      makeCell(row,fmt(item.produzione_fv_kwh,1));
+      const production=validNumber(item.produzione_fv_kwh);
+      makeCell(row,fmt(production,1));
       const balance=typeof getDailyBalanceCents==="function"?getDailyBalanceCents(item,date):null;
       const saldo=balance?.[5];
       const saldoCell=makeCell(row,saldo==null?"—":(saldo>0?"+":saldo<0?"−":"")+fmt(Math.abs(saldo)/100,2),{title:saldo==null?"Dati energetici o parametri economici non disponibili":"Saldo giornaliero stimato, escluso finanziamento"});
       saldoCell.className="meteo-saldo "+(saldo>0?"saldo-positive":saldo<0?"saldo-negative":"saldo-neutral");
       if(saldo==null)missingBalance++;
+      else totalBalanceCents+=saldo;
       if(!c||low===null||high===null||validNumber(item.ore_sole)===null||validNumber(item.irradiazione_kwh_m2)===null)missingWeather++;
-      if(validNumber(item.produzione_fv_kwh)===null)missingProduction++;
+      if(production===null)missingProduction++;
+      else totalProduction+=production;
       fragment.append(row);
     }
-    body.replaceChildren(fragment);scroll.hidden=false;
     const count=items.length;
+    const totalRow=document.createElement("tr");
+    totalRow.className="meteo-total";
+    const partial=missingProduction>0||missingBalance>0||data.produzione_disponibile===false;
+    const totalLabel=makeCell(totalRow,(partial?"Totale parziale":"Totale")+" ("+count+" gg)",{header:true,title:"Somma dei giorni visualizzati; sono esclusi i dati mancanti e le giornate non concluse"});
+    totalLabel.colSpan=6;
+    makeCell(totalRow,missingProduction===count?"—":fmt(totalProduction,1),{title:"Produzione FV disponibile (kWh)"});
+    const totalSaldo=missingBalance===count?null:totalBalanceCents;
+    const totalSaldoCell=makeCell(totalRow,totalSaldo===null?"—":(totalSaldo>0?"+":totalSaldo<0?"−":"")+fmt(Math.abs(totalSaldo)/100,2),{title:"Somma dei saldi giornalieri stimati disponibili, escluso finanziamento (€)"});
+    totalSaldoCell.className="meteo-saldo "+(totalSaldo>0?"saldo-positive":totalSaldo<0?"saldo-negative":"saldo-neutral");
+    fragment.append(totalRow);
+    body.replaceChildren(fragment);scroll.hidden=false;
     const messages=[count===1?"1 giorno":count+" giorni"];
     if(estimated)messages.push("Misure stimate: "+estimated);
     if(missingWeather)messages.push("Meteo mancante: "+missingWeather);
